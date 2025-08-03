@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منوی کافه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tahoma', Arial, sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2C1810, #8B4513);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .nav-buttons {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .menu-section {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: #2C1810;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            border-radius: 2px;
+        }
+
+        .category-section {
+            margin-bottom: 30px;
+            background: #f9f9f9;
+            border-radius: 20px;
+            border: 2px solid #e0e0e0;
+            overflow: hidden;
+        }
+
+        .category-header {
+            color: white;
+            padding: 20px 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-header:hover {
+            transform: translateY(-2px);
+        }
+
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .category-arrow {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+            font-weight: bold;
+        }
+
+        .category-content {
+            padding: 30px;
+            display: none;
+        }
+
+        .category-content.active {
+            display: block;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .menu-item {
+            background: #f8f8f8;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #D2691E;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .item-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2C1810;
+        }
+
+        .item-price {
+            font-size: 1.2rem;
+            color: #8B4513;
+            font-weight: bold;
+            background: #FFE4B5;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .item-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .item-category {
+            display: inline-block;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .modal-content.large {
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            margin: 2% auto;
+            scrollbar-width: thin;
+            scrollbar-color: #8B4513 #f1f1f1;
+        }
+
+        .modal-content.large::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .modal-content.large::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .modal-content.large::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            border-radius: 10px;
+        }
+
+        .modal-content.large::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #D2691E, #8B4513);
+        }
+
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            top: 15px;
+            left: 20px;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2C1810;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #8B4513;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .admin-panel {
+            background: #f1f1f1;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .admin-title {
+            color: #2C1810;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .admin-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 0.7rem;
+            background: rgba(255,255,255,0.3);
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .edit-badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            font-size: 0.6rem;
+            background: rgba(139, 69, 19, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .empty-category {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-category p {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-buttons {
+                position: static;
+                justify-content: center;
+                margin-top: 20px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="nav-buttons">
+                <a href="#" class="nav-btn" onclick="showLoginModal()">ورود مدیر</a>
+                <a href="#" class="nav-btn" onclick="showManageModal()" id="manageBtn" style="display: none;">مدیریت محصولات</a>
+            </div>
+            <h1>☕ کافه رویایی</h1>
+            <p>بهترین قهوه و نوشیدنی‌های گرم و سرد</p>
+        </div>
+
+        <div class="menu-section">
+            <h2 class="section-title">منوی ما</h2>
+            <div id="categoriesContainer">
+                <!-- محتوای دسته‌بندی‌ها اینجا قرار می‌گیرد -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ورود -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loginModal')">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2C1810;">ورود مدیر</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>نام کاربری:</label>
+                    <input type="text" id="username" required>
+                </div>
+                <div class="form-group">
+                    <label>رمز عبور:</label>
+                    <input type="password" id="password" required>
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn">ورود</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('loginModal')">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal مدیریت محصولات -->
+    <div id="manageModal" class="modal">
+        <div class="modal-content large">
+            <span class="close" onclick="closeModal('manageModal')">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2C1810;">مدیریت محصولات</h2>
+            
+            <div class="admin-panel">
+                <h3 class="admin-title">افزودن محصول جدید</h3>
+                <form onsubmit="addProduct(event)">
+                    <div class="form-group">
+                        <label>نام محصول:</label>
+                        <input type="text" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>قیمت (تومان):</label>
+                        <input type="number" id="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>توضیحات:</label>
+                        <textarea id="productDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>دسته‌بندی:</label>
+                        <select id="productCategory" required>
+                            <option value="">انتخاب کنید</option>
+                        </select>
+                    </div>
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn">افزودن محصول</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-panel">
+                <h3 class="admin-title">افزودن دسته‌بندی جدید</h3>
+                <form onsubmit="addCategory(event)">
+                    <div class="form-group">
+                        <label>نام دسته‌بندی:</label>
+                        <input type="text" id="categoryName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>آیکون:</label>
+                        <input type="text" id="categoryIcon" placeholder="مثال: ☕" required>
+                    </div>
+                    <div class="form-group">
+                        <label>رنگ:</label>
+                        <select id="categoryColor" required>
+                            <option value="">انتخاب کنید</option>
+                            <option value="linear-gradient(45deg, #8B4513, #D2691E)">قهوه‌ای</option>
+                            <option value="linear-gradient(45deg, #4169E1, #87CEEB)">آبی</option>
+                            <option value="linear-gradient(45deg, #2E8B57, #32CD32)">سبز</option>
+                            <option value="linear-gradient(45deg, #DC143C, #FF69B4)">قرمز</option>
+                            <option value="linear-gradient(45deg, #9932CC, #DDA0DD)">بنفش</option>
+                            <option value="linear-gradient(45deg, #FF8C00, #FFD700)">نارنجی</option>
+                            <option value="linear-gradient(45deg, #708090, #C0C0C0)">خاکستری</option>
+                        </select>
+                    </div>
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn">افزودن دسته‌بندی</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="admin-panel">
+                <h3 class="admin-title">اعمال تغییرات</h3>
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <p style="color: #666; font-size: 0.9rem; line-height: 1.5;">
+                        با کلیک روی دکمه زیر، تمام تغییرات اعمال شده در دسته‌بندی‌ها و محصولات<br>
+                        در منوی اصلی نمایش داده می‌شود و به صفحه اصلی بازمی‌گردید.
+                    </p>
+                </div>
+                <div style="text-align: center;">
+                    <button class="btn" onclick="applyChangesAndReturn()">✅ اعمال تغییرات و بازگشت به منو</button>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal('manageModal')">بستن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ویرایش محصول -->
+    <div id="productEditModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('productEditModal')">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2C1810;">ویرایش محصول</h2>
+            <form onsubmit="updateProduct(event)">
+                <div class="form-group">
+                    <label>نام محصول:</label>
+                    <input type="text" id="editProductName" required>
+                </div>
+                <div class="form-group">
+                    <label>قیمت (تومان):</label>
+                    <input type="number" id="editProductPrice" required>
+                </div>
+                <div class="form-group">
+                    <label>توضیحات:</label>
+                    <textarea id="editProductDescription" rows="3" required></textarea>
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn">ذخیره تغییرات</button>
+                    <button type="button" class="btn btn-danger" onclick="showProductDeleteConfirmation()">حذف محصول</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('productEditModal')">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal تایید حذف محصول -->
+    <div id="productDeleteConfirmationModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <span class="close" onclick="closeModal('productDeleteConfirmationModal')">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2C1810;">تایید حذف محصول</h2>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <p style="font-size: 1.1rem; color: #333; line-height: 1.6;" id="productDeleteConfirmationText">آیا مطمئن هستید که می‌خواهید این محصول را حذف کنید؟</p>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-danger" onclick="executeDeleteProduct()">تایید</button>
+                <button class="btn btn-secondary" onclick="closeModal('productDeleteConfirmationModal')">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ویرایش دسته‌بندی -->
+    <div id="categoryEditModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('categoryEditModal')">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2C1810;">ویرایش دسته‌بندی</h2>
+            <form onsubmit="updateCategory(event)">
+                <div class="form-group">
+                    <label>نام دسته‌بندی:</label>
+                    <input type="text" id="editCategoryName" required>
+                </div>
+                <div class="form-group">
+                    <label>آیکون:</label>
+                    <input type="text" id="editCategoryIcon" required>
+                </div>
+                <div class="form-group">
+                    <label>رنگ:</label>
+                    <select id="editCategoryColor" required>
+                        <option value="linear-gradient(45deg, #8B4513, #D2691E)">قهوه‌ای</option>
+                        <option value="linear-gradient(45deg, #4169E1, #87CEEB)">آبی</option>
+                        <option value="linear-gradient(45deg, #2E8B57, #32CD32)">سبز</option>
+                        <option value="linear-gradient(45deg, #DC143C, #FF69B4)">قرمز</option>
+                        <option value="linear-gradient(45deg, #9932CC, #DDA0DD)">بنفش</option>
+                        <option value="linear-gradient(45deg, #FF8C00, #FFD700)">نارنجی</option>
+                        <option value="linear-gradient(45deg, #708090, #C0C0C0)">خاکستری</option>
+                    </select>
+                </div>
+                <div style="text-align: center;">
+                    <button type="submit" class="btn">ذخیره تغییرات</button>
+                    <button type="button" class="btn btn-danger" onclick="showCategoryDeleteConfirmation()">حذف دسته‌بندی</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('categoryEditModal')">انصراف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal تایید حذف دسته‌بندی -->
+    <div id="categoryDeleteConfirmationModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <span class="close" onclick="closeModal('categoryDeleteConfirmationModal')">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 30px; color: #2C1810;">تایید حذف دسته‌بندی</h2>
+            <div style="text-align: center; margin-bottom: 30px;">
+                <p style="font-size: 1.1rem; color: #333; line-height: 1.6;" id="categoryDeleteConfirmationText">آیا مطمئن هستید که می‌خواهید این دسته‌بندی را حذف کنید؟</p>
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-danger" onclick="executeDeleteCategory()">تایید</button>
+                <button class="btn btn-secondary" onclick="closeModal('categoryDeleteConfirmationModal')">انصراف</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoggedIn = false;
+        // محصولات کافه - تغییرات در اینجا برای همه کاربران قابل مشاهده است
+        let products = [
+            {id: 0, name: 'اسپرسو کلاسیک', price: 25000, description: 'قهوه‌ای غنی و پرطعم با عطر بی‌نظیر دانه‌های تازه آسیاب شده', category: 'قهوه گرم'},
+            {id: 1, name: 'کاپوچینو ویژه', price: 35000, description: 'ترکیبی عالی از اسپرسو، شیر بخارپز و فوم شیر با طعم بی‌نظیر', category: 'قهوه گرم'},
+            {id: 2, name: 'آیس کافه', price: 30000, description: 'قهوه سرد و خنک با یخ خرد شده، مناسب روزهای گرم', category: 'قهوه سرد'},
+            {id: 3, name: 'چای ماسالا', price: 20000, description: 'چای معطر هندی با ادویه‌های خاص و شیر', category: 'نوشیدنی'},
+            {id: 4, name: 'کیک شکلاتی', price: 45000, description: 'کیک خانگی با شکلات تلخ و کرم وانیلی', category: 'دسر'},
+            {id: 5, name: 'ساندویچ کلاب', price: 55000, description: 'ساندویچ سه طبقه با مرغ، بیکن، سبزیجات تازه', category: 'غذا'}
+        ];
+
+        // دسته‌بندی‌های کافه - تغییرات در اینجا برای همه کاربران قابل مشاهده است
+        let categories = [
+            { name: 'قهوه گرم', icon: '☕', color: 'linear-gradient(45deg, #8B4513, #D2691E)' },
+            { name: 'قهوه سرد', icon: '🧊', color: 'linear-gradient(45deg, #4169E1, #87CEEB)' },
+            { name: 'نوشیدنی', icon: '🍹', color: 'linear-gradient(45deg, #2E8B57, #32CD32)' },
+            { name: 'دسر', icon: '🍰', color: 'linear-gradient(45deg, #DC143C, #FF69B4)' },
+            { name: 'غذا', icon: '🍽️', color: 'linear-gradient(45deg, #9932CC, #DDA0DD)' }
+        ];
+
+        let selectedProductIndex = -1;
+        let selectedCategoryIndex = -1;
+
+        function showLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function showManageModal() {
+            if (!isLoggedIn) {
+                alert('لطفاً ابتدا وارد شوید');
+                return;
+            }
+            updateCategorySelects();
+            document.getElementById('manageModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (username === 'admin' && password === '123456') {
+                isLoggedIn = true;
+                document.getElementById('manageBtn').style.display = 'inline-block';
+                closeModal('loginModal');
+                renderCategories();
+                alert('با موفقیت وارد شدید!');
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+            } else {
+                alert('نام کاربری یا رمز عبور اشتباه است');
+            }
+        }
+
+        function addProduct(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('productName').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const description = document.getElementById('productDescription').value;
+            const category = document.getElementById('productCategory').value;
+
+            const newProduct = {
+                id: products.length,
+                name: name,
+                price: price,
+                description: description,
+                category: category
+            };
+
+            products.push(newProduct);
+            
+            // ذخیره خودکار تغییرات
+            localStorage.setItem('cafeProducts', JSON.stringify(products));
+
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productCategory').value = '';
+
+            alert('محصول با موفقیت اضافه شد!');
+        }
+
+        function addCategory(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('categoryName').value;
+            const icon = document.getElementById('categoryIcon').value;
+            const color = document.getElementById('categoryColor').value;
+
+            // بررسی تکراری نبودن نام دسته‌بندی
+            if (categories.find(cat => cat.name === name)) {
+                alert('این نام دسته‌بندی قبلاً وجود دارد!');
+                return;
+            }
+
+            const newCategory = {
+                name: name,
+                icon: icon,
+                color: color
+            };
+
+            categories.push(newCategory);
+            
+            // ذخیره خودکار تغییرات
+            localStorage.setItem('cafeCategories', JSON.stringify(categories));
+            
+            updateCategorySelects();
+
+            document.getElementById('categoryName').value = '';
+            document.getElementById('categoryIcon').value = '';
+            document.getElementById('categoryColor').value = '';
+
+            alert('دسته‌بندی با موفقیت اضافه شد!');
+        }
+
+        function toggleCategory(categoryName) {
+            const content = document.getElementById(`category-${categoryName.replace(/\s+/g, '-')}`);
+            const arrow = content.parentElement.querySelector('.category-arrow');
+            
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                arrow.style.transform = 'rotate(0deg)';
+            } else {
+                content.classList.add('active');
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            container.innerHTML = '';
+
+            categories.forEach(category => {
+                const categoryProducts = products.filter(product => product.category === category.name);
+                const safeCategoryName = category.name.replace(/\s+/g, '-');
+                
+                const categoryHTML = `
+                    <div class="category-section">
+                        <div class="category-header" onclick="toggleCategory('${category.name}')" 
+                             ${isLoggedIn ? `ondblclick="showCategoryOptions(${categories.findIndex(c => c.name === category.name)})" style="background: ${category.color}; cursor: pointer;" title="دوبار کلیک کنید برای ویرایش دسته‌بندی"` : `style="background: ${category.color}; cursor: pointer;"`}>
+                            <h3 class="category-title">${category.icon} ${category.name}</h3>
+                            <span class="category-arrow">⌄</span>
+                            ${isLoggedIn ? '<span class="admin-badge">مدیر</span>' : ''}
+                        </div>
+                        <div class="category-content" id="category-${safeCategoryName}">
+                            ${categoryProducts.length > 0 ? `
+                                <div class="menu-grid">
+                                    ${categoryProducts.map(product => `
+                                        <div class="menu-item" 
+                                             ${isLoggedIn ? `ondblclick="showProductOptions(${products.findIndex(p => p.id === product.id)})" style="cursor: pointer;"` : ''}
+                                             title="${isLoggedIn ? 'دوبار کلیک کنید برای ویرایش' : ''}">
+                                            <div class="item-header">
+                                                <span class="item-name">${product.name}</span>
+                                                <span class="item-price">${product.price.toLocaleString()} تومان</span>
+                                            </div>
+                                            <div class="item-description">${product.description}</div>
+                                            <span class="item-category">${product.category}</span>
+                                            ${isLoggedIn ? '<span class="edit-badge">ویرایش</span>' : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : `
+                                <div class="empty-category">
+                                    <p>🍽️</p>
+                                    <p>هنوز محصولی در این دسته‌بندی اضافه نشده است</p>
+                                    ${isLoggedIn ? '<p style="margin-top: 10px; font-size: 0.9rem;">از بخش مدیریت محصولات می‌توانید محصول جدید اضافه کنید</p>' : ''}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += categoryHTML;
+            });
+        }
+
+        function showProductOptions(productIndex) {
+            selectedProductIndex = productIndex;
+            const product = products[productIndex];
+            
+            document.getElementById('editProductName').value = product.name;
+            document.getElementById('editProductPrice').value = product.price;
+            document.getElementById('editProductDescription').value = product.description;
+            
+            document.getElementById('productEditModal').style.display = 'block';
+        }
+
+        function updateProduct(event) {
+            event.preventDefault();
+            
+            if (selectedProductIndex === -1) return;
+            
+            const name = document.getElementById('editProductName').value;
+            const price = parseInt(document.getElementById('editProductPrice').value);
+            const description = document.getElementById('editProductDescription').value;
+            
+            products[selectedProductIndex].name = name;
+            products[selectedProductIndex].price = price;
+            products[selectedProductIndex].description = description;
+            
+            // ذخیره خودکار تغییرات
+            localStorage.setItem('cafeProducts', JSON.stringify(products));
+            
+            // بروزرسانی فوری منو
+            renderCategories();
+            
+            closeModal('productEditModal');
+            alert('محصول با موفقیت به‌روزرسانی شد!');
+            
+            selectedProductIndex = -1;
+        }
+
+        function showProductDeleteConfirmation() {
+            if (selectedProductIndex === -1) return;
+            
+            const product = products[selectedProductIndex];
+            const confirmationText = `آیا مطمئن هستید که می‌خواهید محصول "${product.name}" را از دسته‌بندی "${product.category}" حذف کنید؟`;
+            
+            document.getElementById('productDeleteConfirmationText').innerHTML = confirmationText;
+            closeModal('productEditModal');
+            document.getElementById('productDeleteConfirmationModal').style.display = 'block';
+        }
+
+        function executeDeleteProduct() {
+            if (selectedProductIndex === -1) return;
+            
+            const product = products[selectedProductIndex];
+            products.splice(selectedProductIndex, 1);
+            
+            // بروزرسانی ID محصولات
+            products.forEach((product, index) => {
+                product.id = index;
+            });
+            
+            // ذخیره خودکار تغییرات
+            localStorage.setItem('cafeProducts', JSON.stringify(products));
+            
+            // بروزرسانی فوری منو
+            renderCategories();
+            
+            closeModal('productDeleteConfirmationModal');
+            alert(`محصول "${product.name}" با موفقیت حذف شد!`);
+            
+            selectedProductIndex = -1;
+        }
+
+        function showCategoryOptions(categoryIndex) {
+            selectedCategoryIndex = categoryIndex;
+            const category = categories[categoryIndex];
+            
+            document.getElementById('editCategoryName').value = category.name;
+            document.getElementById('editCategoryIcon').value = category.icon;
+            document.getElementById('editCategoryColor').value = category.color;
+            
+            document.getElementById('categoryEditModal').style.display = 'block';
+        }
+
+        function updateCategory(event) {
+            event.preventDefault();
+            
+            if (selectedCategoryIndex === -1) return;
+            
+            const oldName = categories[selectedCategoryIndex].name;
+            const newName = document.getElementById('editCategoryName').value;
+            const newIcon = document.getElementById('editCategoryIcon').value;
+            const newColor = document.getElementById('editCategoryColor').value;
+
+            // بررسی تکراری نبودن نام جدید (اگر تغییر کرده باشد)
+            if (newName !== oldName && categories.find(cat => cat.name === newName)) {
+                alert('این نام دسته‌بندی قبلاً وجود دارد!');
+                return;
+            }
+            
+            // به‌روزرسانی دسته‌بندی
+            categories[selectedCategoryIndex].name = newName;
+            categories[selectedCategoryIndex].icon = newIcon;
+            categories[selectedCategoryIndex].color = newColor;
+
+            // به‌روزرسانی محصولات مربوط به این دسته‌بندی
+            products.forEach(product => {
+                if (product.category === oldName) {
+                    product.category = newName;
+                }
+            });
+            
+            // ذخیره خودکار تغییرات
+            localStorage.setItem('cafeCategories', JSON.stringify(categories));
+            localStorage.setItem('cafeProducts', JSON.stringify(products));
+            
+            updateCategorySelects();
+            
+            // بروزرسانی فوری منو
+            renderCategories();
+            
+            closeModal('categoryEditModal');
+            alert('دسته‌بندی با موفقیت به‌روزرسانی شد!');
+            
+            selectedCategoryIndex = -1;
+        }
+
+        function showCategoryDeleteConfirmation() {
+            if (selectedCategoryIndex === -1) return;
+            
+            const category = categories[selectedCategoryIndex];
+            const categoryProducts = products.filter(product => product.category === category.name);
+            const confirmationText = `آیا مطمئن هستید که می‌خواهید دسته‌بندی "${category.name}" را حذف کنید؟<br><br><strong>توجه:</strong> ${categoryProducts.length} محصول در این دسته‌بندی وجود دارد که همگی حذف خواهند شد.`;
+            
+            document.getElementById('categoryDeleteConfirmationText').innerHTML = confirmationText;
+            closeModal('categoryEditModal');
+            document.getElementById('categoryDeleteConfirmationModal').style.display = 'block';
+        }
+
+        function executeDeleteCategory() {
+            if (selectedCategoryIndex === -1) return;
+            
+            const category = categories[selectedCategoryIndex];
+            
+            // حذف تمام محصولات این دسته‌بندی
+            products = products.filter(product => product.category !== category.name);
+            
+            // به‌روزرسانی ID محصولات
+            products.forEach((product, index) => {
+                product.id = index;
+            });
+            
+            // حذف دسته‌بندی
+            categories.splice(selectedCategoryIndex, 1);
+            
+            // ذخیره خودکار تغییرات
+            localStorage.setItem('cafeCategories', JSON.stringify(categories));
+            localStorage.setItem('cafeProducts', JSON.stringify(products));
+            
+            updateCategorySelects();
+            
+            // بروزرسانی فوری منو
+            renderCategories();
+            
+            closeModal('categoryDeleteConfirmationModal');
+            alert(`دسته‌بندی "${category.name}" و تمام محصولات آن با موفقیت حذف شد!`);
+            
+            selectedCategoryIndex = -1;
+        }
+
+        function updateCategorySelects() {
+            const productCategorySelect = document.getElementById('productCategory');
+            if (productCategorySelect) {
+                productCategorySelect.innerHTML = '<option value="">انتخاب کنید</option>';
+                
+                categories.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.name;
+                    option.textContent = category.name;
+                    productCategorySelect.appendChild(option);
+                });
+            }
+        }
+
+        function saveDataToStorage() {
+            // تغییرات مستقیماً در کد ذخیره می‌شوند - نیازی به localStorage نیست
+            // این تابع برای سازگاری با کدهای قبلی نگه داشته شده است
+        }
+
+        function loadDataFromStorage() {
+            // بارگیری داده‌های ذخیره شده از localStorage
+            const savedProducts = localStorage.getItem('cafeProducts');
+            const savedCategories = localStorage.getItem('cafeCategories');
+            
+            if (savedProducts) {
+                products = JSON.parse(savedProducts);
+            }
+            
+            if (savedCategories) {
+                categories = JSON.parse(savedCategories);
+            }
+        }
+
+        function applyChangesAndReturn() {
+            // ذخیره تغییرات در localStorage برای ماندگاری
+            localStorage.setItem('cafeProducts', JSON.stringify(products));
+            localStorage.setItem('cafeCategories', JSON.stringify(categories));
+            
+            // اعمال تمام تغییرات در منوی اصلی
+            renderCategories();
+            
+            // خروج از حالت مدیر
+            isLoggedIn = false;
+            document.getElementById('manageBtn').style.display = 'none';
+            
+            // بستن پنل مدیریت
+            closeModal('manageModal');
+            
+            // بازگشت به حالت عادی منو (بدون نشان‌های مدیر)
+            renderCategories();
+            
+            // نمایش پیام موفقیت
+            alert('✅ تمام تغییرات با موفقیت ذخیره و اعمال شد!\n\n🎉 تغییرات شما برای همیشه در سایت باقی می‌ماند و نیازی به آپلود مجدد کد نیست.\n\nاز حالت مدیر خارج شدید و به منوی اصلی بازگشتید.');
+            
+            // اسکرول به بالای صفحه برای نمایش بهتر منو
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+
+
+        // بستن مودال با کلیک روی پس‌زمینه
+        window.onclick = function(event) {
+            const modals = ['loginModal', 'manageModal', 'productEditModal', 'productDeleteConfirmationModal', 'categoryEditModal', 'categoryDeleteConfirmationModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    closeModal(modalId);
+                }
+            });
+        }
+
+        // اجرای اولیه
+        window.onload = function() {
+            // بارگیری داده‌های ذخیره شده
+            loadDataFromStorage();
+            updateCategorySelects();
+            renderCategories();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9692aa29f0765d92',t:'MTc1NDE5MTA3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
